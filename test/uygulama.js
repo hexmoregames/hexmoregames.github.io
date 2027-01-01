@@ -35,7 +35,17 @@
   const ac = (id) => { const kt = katilim(id); if (kt?.indirdi) { sekme('testlerim'); return; } acik = id; pencere(); if (!P.open) P.showModal(); };
   const kapat = () => P.close(); P.addEventListener('close', () => { acik = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); }); P.addEventListener('click', (x) => { if (x.target === P) kapat(); });
   const baslik = (o, alt) => e('div', { sinif: 'bas' }, e('img', { src: `gorsel/${o.id}-ikon.webp`, alt: '' }), e('div', {}, e('h2', { id: 'pbaslik' }, o.ad), e('p', {}, alt)), e('button', { sinif: 'kapat', 'aria-label': 'Kapat', onclick: kapat }, '×'));
+  // Ad bir kez sorulur, istemeyen geçer. Kayıt önce test_adim ile açılır ki kaynak ve cihaz bilgisi kaybolmasın
+  const adLazim = () => !veri?.ben?.ad && !ben.adGecti;
+  function adSor(o) {
+    const gec = () => { ben.adGecti = true; kaydet(); pencere(); };
+    P.replaceChildren(e('form', { sinif: 'pano', id: 'adform', onsubmit: async (x) => { x.preventDefault(); const f = x.target, d = f.querySelector('[type=submit]'), a = f.adin.value.trim(); if (a.length < 2) { f.adin.focus(); ileti('En az iki harf yaz.'); return; }
+      d.disabled = true; if (await adim(o.id, 'basladi') && await gonder('test_ad', { p_ad: a })) { if (acik === o.id) pencere(); } else d.disabled = false; } }, baslik(o, 'Üç kısa adım, ücretsiz'),
+      e('label', { for: 'adin' }, 'Adın ya da takma adın'), e('input', { id: 'adin', name: 'adin', maxlength: 24, autocomplete: 'nickname' }), e('p', { sinif: 'soluk', style: 'margin:6px 0 14px' }, 'Bir testin yarım kalırsa kime haber vereceğimizi bilelim. Yalnız biz görürüz.'),
+      e('div', { sinif: 'dugmeler' }, e('button', { sinif: 'btn genis', type: 'submit' }, 'Devam et'), e('button', { sinif: 'btn sade genis', type: 'button', onclick: gec }, 'İsim vermeden devam et'))));
+  }
   function pencere() {
+    if (adLazim()) { adSor(bul(acik)); return; }
     const o = bul(acik), kt = katilim(o.id), simdi = !ben.grup ? 0 : !kt?.katildi ? 1 : 2, adlar = ['grup', 'test', 'indir'], acildi = ben.acilan?.[o.id] === adlar[simdi];
     const A = [['HexMore testçi grubuna katıl', 'Önce Play Store\'da sağ üstteki resme dokun, hangi hesabın açık olduğuna bak. Sonra açılan Google sayfasında aynı hesapla "Gruba katıl"a bas. Bunu bütün oyunlar için bir kez yaparsın.', GRUP, 'Grubu aç', 'Gruba katıldım'],
       ['Testi kabul et', 'Açılan Google sayfasında mavi "Testçi Olun" düğmesine bas. Yeşil "Test kullanıcısısınız" kutusunu görünce buraya dön.', TEST(o), 'Testi aç', 'Yeşil kutuyu gördüm'],
@@ -51,14 +61,15 @@
       e('details', { sinif: 'yardim', open: simdi === 2 && acildi }, e('summary', {}, 'Sayfa açılmıyor ya da hata veriyor'), e('ul', {}, e('li', {}, 'En sık neden farklı hesap: Play Store\'daki hesap, gruba katıldığın hesapla aynı olmalı.'), e('li', {}, e('a', { href: TEST(o), target: '_blank', rel: 'noopener' }, 'Test sayfasını aç'), ': yeşil kutu varsa kabul tamam, mavi düğme duruyorsa ona bas.'), e('li', {}, 'Yeşil kutu varsa ama oyun çıkmıyorsa Google henüz seni işlememiştir, biraz sonra yeniden dene.'),
         ben.grup ? e('li', {}, e('button', { sinif: 'btn sade', style: 'padding-left:0', onclick: () => { ben.grup = false; delete ben.acilan?.[o.id]; kaydet(); pencereCiz(); } }, 'Grup adımına geri dön')) : null))));
   }
-  const pencereCiz = () => { if (acik && P.open) pencere(); };
+  const pencereCiz = () => { if (acik && P.open && !(adLazim() && $('#adform'))) pencere(); };
 
   // ── Testlerim ──
   const TUR = { hata: 'Hata', takildim: 'Takıldım', oneri: 'Öneri', begendim: 'Beğendim' };
   function testlerim() {
     const kt = veri?.ben?.katilim ?? {}, ids = Object.keys(kt).sort((a, b) => kt[a].basladi.localeCompare(kt[b].basladi)), notlar = veri?.ben?.notlar ?? [], k = $('#testlerim');
     if (!ids.length) { k.replaceChildren(e('div', { sinif: 'bos' }, koltuklar(0, 12), e('h2', {}, hata && ben.id ? 'Testlerin yüklenemedi' : 'Henüz bir testte değilsin'), e('p', {}, hata && ben.id ? 'İnternetini kontrol edip yeniden dene.' : 'Bir oyun seç, yerini al. Günlerini ve yanıtlarını burada görürsün.'), e('button', { sinif: 'btn', onclick: () => (hata ? yukle() : sekme('oyunlar')) }, hata ? 'Yeniden dene' : 'Oyunlara bak'))); return; }
-    k.replaceChildren(e('div', { sinif: 'giris' }, e('h1', {}, 'Testlerim'), e('p', {}, 'Oyunu 14 gün silme, arada bir aç. Günün sonunda işaretlemen bize yeter.')), e('div', { sinif: 'izgara' }, ids.map((id) => { const o = bul(id), t = kt[id]; if (!o) return null;
+    const adKutu = e('div', { sinif: 'nasil' }, e('form', { onsubmit: async (x) => { x.preventDefault(); if (await gonder('test_ad', { p_ad: x.target.ad.value })) ileti('Adın kaydedildi.'); } }, e('h2', {}, veri?.ben?.ad ? 'Adın' : 'Adını yazar mısın?'), e('p', { style: 'margin-bottom:10px' }, 'Bir testin yarım kalırsa kime haber vereceğimizi bilelim. Yalnız biz görürüz.'), e('label', { for: 'ad' }, 'Ad ya da takma ad'), e('input', { id: 'ad', name: 'ad', maxlength: 24, autocomplete: 'nickname', value: veri?.ben?.ad ?? '' }), e('button', { sinif: 'btn ikinci', style: 'margin-top:10px' }, 'Kaydet')));
+    k.replaceChildren(e('div', { sinif: 'giris' }, e('h1', {}, 'Testlerim'), e('p', {}, 'Oyunu 14 gün silme, arada bir aç. Günün sonunda işaretlemen bize yeter.')), ...(veri?.ben?.ad ? [] : [adKutu]), e('div', { sinif: 'izgara' }, ids.map((id) => { const o = bul(id), t = kt[id]; if (!o) return null;
       const bitti = t.gun >= 14, n = notlar.filter((x) => x.oyun === id);
       if (!t.indirdi) return e('article', { sinif: 'test' }, e('div', { sinif: 'bas' }, e('img', { src: `gorsel/${id}-ikon.webp`, alt: '' }), e('div', {}, e('h2', {}, o.ad), e('p', {}, t.katildi ? 'Son adım kaldı: indir' : 'Katılımın yarım kaldı'))), e('button', { sinif: 'btn', onclick: () => ac(id) }, 'Kaldığın yerden devam et'), ayril(o));
       return e('article', { sinif: 'test' }, e('div', { sinif: 'bas' }, e('img', { src: `gorsel/${id}-ikon.webp`, alt: '' }), e('div', {}, e('h2', {}, o.ad), e('p', {}, `${t.oynanan} gün oynadın`)), e('div', { sinif: 'gun' }, e('span', { sinif: 'sayi' }, `${t.gun}/14`), 'gün')),
@@ -67,7 +78,7 @@
         e('div', { sinif: 'iki' }, e('button', { sinif: t.bugun ? 'btn ikinci' : 'btn', disabled: t.bugun, onclick: async (x) => { x.currentTarget.disabled = true; if (await adim(id, 'oynadi')) ileti('Bugün işaretlendi, teşekkürler!'); else ciz(); } }, t.bugun ? 'Bugün tamam ✓' : 'Bugün oynadım'), e('button', { sinif: 'btn ikinci', onclick: () => yazPencere(o) }, 'Geri bildirim')),
         n.slice(0, 5).map((x) => e('div', { sinif: 'not' }, e('b', {}, TUR[x.tur] + ': '), x.metin, x.yanit ? e('div', { sinif: 'yanit' }, e('b', {}, 'HexMore: '), x.yanit) : x.cozuldu ? e('div', { sinif: 'yanit' }, 'Düzeltildi, teşekkürler.') : null)),
         e('div', {}, e('a', { sinif: 'btn sade', style: 'padding-left:0', href: PLAY(o), target: '_blank', rel: 'noopener' }, 'Google Play\'de aç'), ayril(o))); })),
-      e('div', { sinif: 'nasil' }, e('form', { onsubmit: async (x) => { x.preventDefault(); if (await gonder('test_ad', { p_ad: x.target.ad.value })) ileti('Takma adın kaydedildi.'); } }, e('h2', {}, 'Takma adın'), e('p', { style: 'margin-bottom:10px' }, 'İstersen yaz, geri bildirimini kimin yazdığını bilelim. Yalnız biz görürüz.'), e('label', { for: 'ad' }, 'Takma ad'), e('input', { id: 'ad', name: 'ad', maxlength: 24, autocomplete: 'nickname', value: veri?.ben?.ad ?? '' }), e('button', { sinif: 'btn ikinci', style: 'margin-top:10px' }, 'Kaydet'))));
+      ...(veri?.ben?.ad ? [adKutu] : []));
   }
   const ayril = (o) => e('button', { sinif: 'btn sade', onclick: () => { acik = null; P.replaceChildren(e('div', { sinif: 'pano' }, baslik(o, 'Testten ayrıl'), e('p', { style: 'margin-bottom:16px' }, 'Yerin boşalır. Sonra dönersen 14 günün baştan başlar.'), e('div', { sinif: 'dugmeler' }, e('button', { sinif: 'btn genis', onclick: kapat }, 'Testte kal'), e('button', { sinif: 'btn ikinci genis', onclick: async () => { if (await adim(o.id, 'ayrildi')) { delete ben.acilan?.[o.id]; kaydet(); kapat(); ileti('Testten ayrıldın.'); } } }, 'Ayrıl')))); P.showModal(); } }, 'Testten ayrıl');
   function yazPencere(o) { acik = null;
