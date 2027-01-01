@@ -1,0 +1,1 @@
+__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return o}});var n=r(d[0]),t=r(d[1]),u=r(d[2]),c=r(d[3]);function o(){const{n:o}=(0,n.useLocalSearchParams)(),s=Math.min(t.LEVEL_COUNT,Math.max(1,Number(o)||1));return(0,c.jsx)(u.GameScreen,{n:s},s)}},768,[775,783,797,6]);
