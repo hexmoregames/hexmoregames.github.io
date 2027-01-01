@@ -37,9 +37,9 @@
   const baslik = (o, alt) => e('div', { sinif: 'bas' }, e('img', { src: `gorsel/${o.id}-ikon.webp`, alt: '' }), e('div', {}, e('h2', { id: 'pbaslik' }, o.ad), e('p', {}, alt)), e('button', { sinif: 'kapat', 'aria-label': 'Kapat', onclick: kapat }, '×'));
   function pencere() {
     const o = bul(acik), kt = katilim(o.id), simdi = !ben.grup ? 0 : !kt?.katildi ? 1 : 2, adlar = ['grup', 'test', 'indir'], acildi = ben.acilan?.[o.id] === adlar[simdi];
-    const A = [['HexMore testçi grubuna katıl', 'Google\'ın sayfası açılır. Google Play\'de kullandığın hesapla "Gruba katıl"a bas, sonra buraya dön. Bunu bütün oyunlar için bir kez yaparsın.', GRUP, 'Grubu aç', 'Gruba katıldım'],
-      ['Testi kabul et', 'Açılan Google sayfasında "Test kullanıcısı ol"a bas, sonra buraya dön.', TEST(o), 'Testi aç', 'Testi kabul ettim'],
-      ['Oyunu indir', 'Google Play açılır, oyunu her zamanki gibi yüklersin.', PLAY(o), 'Google Play\'den indir', 'İndirdim']];
+    const A = [['HexMore testçi grubuna katıl', 'Önce Play Store\'da sağ üstteki resme dokun, hangi hesabın açık olduğuna bak. Sonra açılan Google sayfasında aynı hesapla "Gruba katıl"a bas. Bunu bütün oyunlar için bir kez yaparsın.', GRUP, 'Grubu aç', 'Gruba katıldım'],
+      ['Testi kabul et', 'Açılan Google sayfasında mavi "Testçi Olun" düğmesine bas. Yeşil "Test kullanıcısısınız" kutusunu görünce buraya dön.', TEST(o), 'Testi aç', 'Yeşil kutuyu gördüm'],
+      ['Oyunu indir', 'Google Play açılır, oyunu her zamanki gibi yüklersin. Gruba yeni katıldıysan Google seni tanıyana kadar "öğe bulunamadı" çıkabilir; yerin durur, biraz sonra buradan yeniden dene.', PLAY(o), 'Google Play\'den indir', 'İndirdim']];
     const git = (i) => { ben.acilan = { ...ben.acilan, [o.id]: adlar[i] }; kaydet(); if (!kt) adim(o.id, 'basladi'); setTimeout(pencereCiz, 400); };
     const onay = async (x) => { const d = x.currentTarget; d.disabled = true;
       if (simdi === 0) { ben.grup = true; kaydet(); pencereCiz(); return; }
@@ -48,7 +48,7 @@
     P.replaceChildren(e('div', { sinif: 'pano' }, baslik(o, 'Üç kısa adım, ücretsiz'),
       e('ol', { sinif: 'adimlar' }, A.map(([b, m], i) => e('li', { sinif: 'adim' + (i < simdi ? ' tamam' : i === simdi ? ' simdi' : ''), 'aria-current': i === simdi ? 'step' : null }, e('span', { sinif: 'no', 'aria-hidden': 'true' }, i < simdi ? '✓' : String(i + 1)), e('div', {}, e('h3', {}, b), e('p', {}, m))))),
       e('div', { sinif: 'dugmeler' }, acildi ? [e('button', { sinif: 'btn genis', onclick: onay }, tamamYazi), link('btn ikinci genis', 'Sayfayı yeniden aç')] : [link('btn genis', acYazi), simdi === 0 ? e('button', { sinif: 'btn sade genis', onclick: onay }, 'Gruba daha önce katıldım') : null]),
-      e('details', { sinif: 'yardim' }, e('summary', {}, 'Sayfa açılmıyor ya da hata veriyor'), e('ul', {}, e('li', {}, 'Gruba ve Google Play\'e aynı Google hesabıyla girdiğini kontrol et.'), e('li', {}, 'Gruba yeni katıldıysan birkaç dakika bekle, sonra yeniden dene.'), e('li', {}, 'Play\'de "öğe bulunamadı" yazıyorsa önce ikinci adımı tamamla.'),
+      e('details', { sinif: 'yardim', open: simdi === 2 && acildi }, e('summary', {}, 'Sayfa açılmıyor ya da hata veriyor'), e('ul', {}, e('li', {}, 'En sık neden farklı hesap: Play Store\'daki hesap, gruba katıldığın hesapla aynı olmalı.'), e('li', {}, e('a', { href: TEST(o), target: '_blank', rel: 'noopener' }, 'Test sayfasını aç'), ': yeşil kutu varsa kabul tamam, mavi düğme duruyorsa ona bas.'), e('li', {}, 'Yeşil kutu varsa ama oyun çıkmıyorsa Google henüz seni işlememiştir, biraz sonra yeniden dene.'),
         ben.grup ? e('li', {}, e('button', { sinif: 'btn sade', style: 'padding-left:0', onclick: () => { ben.grup = false; delete ben.acilan?.[o.id]; kaydet(); pencereCiz(); } }, 'Grup adımına geri dön')) : null))));
   }
   const pencereCiz = () => { if (acik && P.open) pencere(); };
