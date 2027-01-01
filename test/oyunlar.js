@@ -9,7 +9,7 @@ window.OYUNLAR = [
   { id: 'kadraj', ad: 'Kadrajda Kal', alt: 'Karakteri değil kamerayı yönettiğin sakin bulmaca.', tur: 'Bulmaca', paket: 'com.ozgurertop.kadraj', ios: '6852140365' },
   { id: 'miras', ad: 'Yirmi Saniye', alt: 'Senden öncekinin hızını devral, 20 saniye koş.', tur: 'Koşu', paket: 'com.ozgurertop.miras', ios: '6852303234' },
   { id: 'kayip-muhur', ad: 'Kayıp Mühür', alt: 'İstanbul\'da geçen üç boyutlu bir gizem.', tur: 'Gizem', paket: 'com.kayipmuhur.app', ios: '6852139956' },
-  { id: 'mossivelle', ad: 'Mossivelle', alt: 'Tohumları birleştir, minik adaları canlandır.', tur: 'Birleştirme', paket: 'com.ozgurertop.littleworlds', ios: '6850232455', durum: 'yakinda' },
+  { id: 'mossivelle', ad: 'Mossivelle', alt: 'Tohumları birleştir, minik adaları canlandır.', tur: 'Birleştirme', paket: 'com.ozgurertop.mossivelle', ios: '6850232455' },
 ];
 // Küçük ortak yardımcılar: e() öğe kurar (metin her zaman düz metin olarak yazılır), rpc() sunucuya gider
 window.e = (etiket, oz = {}, ...cocuk) => { const n = document.createElement(etiket); for (const [k, v] of Object.entries(oz)) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (k === 'sinif') n.className = v; else n.setAttribute(k, v === true ? '' : v); } n.append(...cocuk.flat().filter((c) => c != null && c !== false)); return n; };
