@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <title>Fısıltıköy: The Whisper Village · HexMore Games</title>
+    <meta name="description" content="A cozy puzzle about rumors: choose who should hear it and watch the whisper travel through the village. Play free in your browser.">
+    <link rel="icon" href="icon.png">
+    <style>
+      html, body { margin: 0; height: 100%; background: #1b1410; overflow: hidden; }
+      body { display: flex; align-items: center; justify-content: center; font: 15px system-ui, sans-serif; color: #fff8de; }
+      #canvas { display: block; width: min(100vw, 56.25vh); height: 100vh; height: 100dvh; outline: none; touch-action: none; }
+      #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #1b1410; }
+      #loading img { width: 128px; border-radius: 28px; }
+      #track { width: 220px; height: 8px; border-radius: 4px; background: #1c6273; overflow: hidden; }
+      #bar { width: 0; height: 100%; background: #ffc94b; }
+      #message { max-width: 300px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas" tabindex="-1"></canvas>
+    <div id="loading">
+      <img src="icon.png" alt="">
+      <div id="track"><div id="bar"></div></div>
+      <div id="message"></div>
+    </div>
+    <script>
+      const canvas = document.querySelector("#canvas");
+      const loading = document.querySelector("#loading");
+      const fail = (text) => {
+        loading.style.display = "flex";
+        document.querySelector("#message").textContent = text;
+      };
+      const config = {
+        arguments: [],
+        dataUrl: "Build/fisiltikoy-web-cikti.data.unityweb",
+        frameworkUrl: "Build/fisiltikoy-web-cikti.framework.js.unityweb",
+        codeUrl: "Build/fisiltikoy-web-cikti.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Ozgur Ertop",
+        productName: "Fısıltıköy",
+        productVersion: "1.0",
+        // Keep the player's save in the browser between visits.
+        autoSyncPersistentDataPath: true,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        showBanner: (text, type) => type === "error" ? fail(text) : console.warn(text),
+      };
+      const script = document.createElement("script");
+      script.src = "Build/fisiltikoy-web-cikti.loader.js";
+      script.onerror = () => fail("Could not load the game.");
+      script.onload = () => createUnityInstance(canvas, config, (p) => {
+        document.querySelector("#bar").style.width = 100 * p + "%";
+      }).then(() => { loading.style.display = "none"; }).catch((e) => fail(String(e)));
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
